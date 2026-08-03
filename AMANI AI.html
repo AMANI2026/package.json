@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AMANI AI</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+background:#050510;
+color:white;
+font-family:Arial;
+}
+
+.app{
+max-width:650px;
+height:100vh;
+margin:auto;
+display:flex;
+flex-direction:column;
+}
+
+.header{
+padding:20px;
+text-align:center;
+font-size:30px;
+font-weight:bold;
+background:linear-gradient(90deg,#00ffff,#0066ff);
+box-shadow:0 0 25px cyan;
+}
+
+.status{
+text-align:center;
+padding:8px;
+color:#00ffff;
+}
+
+.chat{
+flex:1;
+overflow-y:auto;
+padding:15px;
+}
+
+.msg{
+padding:13px;
+margin:10px 0;
+border-radius:18px;
+max-width:85%;
+}
+
+.user{
+background:#0066ff;
+margin-left:auto;
+}
+
+.ai{
+background:#111;
+border:1px solid cyan;
+}
+
+.bottom{
+display:flex;
+padding:15px;
+background:#111;
+gap:10px;
+}
+
+input{
+flex:1;
+padding:15px;
+border-radius:25px;
+border:none;
+outline:none;
+}
+
+button{
+border:none;
+border-radius:50%;
+width:50px;
+height:50px;
+background:#00ffff;
+font-size:20px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<div class="app">
+
+
+<div class="header">
+🤖 AMANI AI 🤖
+</div>
+
+
+<div class="status">
+AI Assistant Online
+</div>
+
+
+<div class="chat" id="chat">
+
+<div class="msg ai">
+Muraho 👋 Ndi AMANI AI. Andika ikibazo cyawe.
+</div>
+
+</div>
+
+
+<div class="bottom">
+
+<input id="input" placeholder="Andika ubutumwa...">
+
+<button onclick="send()">➤</button>
+
+</div>
+
+
+</div>
+
+
+
+<script>
+
+
+// Hindura aha ushyire server yawe
+const SERVER_URL="http://IP_YA_SERVER_YAWE:3000/chat";
+
+
+
+async function send(){
+
+
+let input=document.getElementById("input");
+let chat=document.getElementById("chat");
+
+let message=input.value;
+
+
+if(message=="") return;
+
+
+
+chat.innerHTML +=
+`
+<div class="msg user">
+${message}
+</div>
+`;
+
+
+
+chat.innerHTML +=
+`
+<div class="msg ai" id="loading">
+AMANI AI iratekereza...
+</div>
+`;
+
+
+
+input.value="";
+
+
+
+try{
+
+
+let response=await fetch(SERVER_URL,{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+message:message
+
+})
+
+});
+
+
+
+let data=await response.json();
+
+
+
+document.getElementById("loading").remove();
+
+
+
+chat.innerHTML +=
+`
+<div class="msg ai">
+${data.reply}
+</div>
+`;
+
+
+
+// Gusoma igisubizo mu ijwi
+
+let speech=new SpeechSynthesisUtterance(data.reply);
+
+speech.lang="rw-RW";
+
+speechSynthesis.speak(speech);
+
+
+
+}
+
+catch(error){
+
+
+document.getElementById("loading").innerHTML=
+"❌ Ntabwo mbashije guhuza na AI server.";
+
+
+}
+
+
+
+chat.scrollTop=chat.scrollHeight;
+
+
+}
+
+
+
+</script>
+
+
+</body>
+</html>
